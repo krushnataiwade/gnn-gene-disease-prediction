@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GNN Gene–Disease Predictor</title>
+  <style>
+    :root {
+      --primary:   #1565C0;
+      --accent:    #00ACC1;
+      --success:   #2E7D32;
+      --danger:    #C62828;
+      --bg:        #F0F4F8;
+      --card:      #FFFFFF;
+      --text:      #1A2A3A;
+      --muted:     #607D8B;
+      --border:    #CFD8DC;
+      --radius:    12px;
+      --shadow:    0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #0D47A1 0%, #1565C0 40%, #00838F 100%);
+      color: white;
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+    }
+    header .icon { font-size: 2.4rem; }
+    header h1   { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.3px; }
+    header p    { font-size: 0.9rem; opacity: 0.85; margin-top: 3px; }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 36px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media(max-width:750px){ .container{ grid-template-columns:1fr; } }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      border: 1px solid var(--border);
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card.full-width { grid-column: 1 / -1; }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600;
+            color: var(--muted); margin-bottom: 6px; text-transform: uppercase;
+            letter-spacing: 0.4px; }
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #FAFAFA;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,172,193,0.15);
+      background: white;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    }
+    .btn:hover  { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      width: 100%;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    /* ── Result box ── */
+    #result {
+      display: none;
+      padding: 22px;
+      border-radius: 10px;
+      border: 1.5px solid;
+      animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    #result.positive { background: #E8F5E9; border-color: #81C784; }
+    #result.negative { background: #FFEBEE; border-color: #EF9A9A; }
+
+    .result-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .result-icon   { font-size: 2.2rem; }
+    .result-title  { font-size: 1.15rem; font-weight: 700; }
+    .result-sub    { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+    .prob-bar-wrap  { margin: 16px 0 8px; }
+    .prob-label     { font-size: 0.8rem; font-weight: 600; color: var(--muted);
+                      display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .prob-bar       { height: 10px; background: #E0E0E0; border-radius: 99px; overflow: hidden; }
+    .prob-bar-fill  { height: 100%; border-radius: 99px;
+                      background: linear-gradient(90deg, var(--success), #66BB6A);
+                      transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+    #result.negative .prob-bar-fill {
+      background: linear-gradient(90deg, var(--danger), #EF5350);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-high    { background: #C8E6C9; color: #1B5E20; }
+    .badge-medium  { background: #FFF9C4; color: #F57F17; }
+    .badge-low     { background: #FFCDD2; color: #B71C1C; }
+
+    .interp { font-size: 0.9rem; color: var(--text); margin-top: 12px;
+              padding: 10px 14px; background: rgba(0,0,0,0.04);
+              border-radius: 8px; line-height: 1.5; }
+
+    /* ── Stats ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+    .stat-item  {
+      text-align: center;
+      padding: 18px 12px;
+      background: linear-gradient(135deg, #E3F2FD, #E0F7FA);
+      border-radius: 10px;
+      border: 1px solid #B3E5FC;
+    }
+    .stat-val   { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+    .stat-lbl   { font-size: 0.75rem; color: var(--muted); font-weight: 600;
+                  text-transform: uppercase; margin-top: 3px; }
+
+    /* ── Top predictions table ── */
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { text-align: left; padding: 9px 12px; background: #E3F2FD;
+         color: var(--primary); font-weight: 700; font-size: 0.78rem;
+         text-transform: uppercase; letter-spacing: 0.4px; }
+    td { padding: 9px 12px; border-bottom: 1px solid #ECEFF1; }
+    tr:hover td { background: #F5F5F5; }
+    .mini-bar { height: 6px; background: #E0E0E0; border-radius: 99px;
+                overflow: hidden; width: 80px; display: inline-block; }
+    .mini-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+
+    /* ── Spinner ── */
+    .spinner { display: none; width: 22px; height: 22px; border: 3px solid rgba(255,255,255,0.35);
+               border-top-color: white; border-radius: 50%;
+               animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Tabs ── */
+    .tab-bar { display: flex; gap: 4px; margin-bottom: 20px; }
+    .tab {
+      padding: 8px 18px; border-radius: 7px; font-size: 0.85rem;
+      font-weight: 600; cursor: pointer; border: 1.5px solid var(--border);
+      background: none; color: var(--muted); transition: all 0.2s;
+    }
+    .tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    #topSection { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="icon">🧬</div>
+  <div>
+    <h1>GNN Gene–Disease Predictor</h1>
+    <p>Graph Neural Network · Link Prediction · Biomedical Knowledge Graph</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ── Stats card ── -->
+  <div class="card full-width" id="statsCard">
+    <h2>📊 Knowledge Graph Overview</h2>
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-item"><div class="stat-val" id="sNodes">—</div><div class="stat-lbl">Total Nodes</div></div>
+      <div class="stat-item"><div class="stat-val" id="sGenes">—</div><div class="stat-lbl">Genes</div></div>
+      <div class="stat-item"><div class="stat-val" id="sDis">—</div><div class="stat-lbl">Diseases</div></div>
+    </div>
+  </div>
+
+  <!-- ── Predict card ── -->
+  <div class="card">
+    <h2>🔬 Predict Association</h2>
+
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab('id')">By ID</button>
+      <button class="tab" onclick="switchTab('name')">By Name</button>
+    </div>
+
+    <!-- by ID -->
+    <div id="tabId">
+      <div class="form-group">
+        <label>Gene ID</label>
+        <select id="geneSelect"><option value="">Loading genes…</option></select>
+      </div>
+      <div class="form-group">
+        <label>Disease ID</label>
+        <select id="diseaseSelect"><option value="">Loading diseases…</option></select>
+      </div>
+    </div>
+
+    <!-- by name -->
+    <div id="tabName" style="display:none">
+      <div class="form-group">
+        <label>Gene Name</label>
+        <input type="text" id="geneNameIn" placeholder="e.g. BRCA1" autocomplete="off"/>
+      </div>
+      <div class="form-group">
+        <label>Disease Name</label>
+        <input type="text" id="diseaseNameIn" placeholder="e.g. Breast Cancer" autocomplete="off"/>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="predictBtn" onclick="runPredict()">
+      <span id="btnText">Predict</span>
+      <div class="spinner" id="spinner"></div>
+    </button>
+  </div>
+
+  <!-- ── Result card ── -->
+  <div class="card">
+    <h2>📋 Prediction Result</h2>
+    <div id="resultPlaceholder" style="color:var(--muted);font-size:0.9rem;margin-top:20px;text-align:center;">
+      <div style="font-size:3rem;margin-bottom:10px;">🔭</div>
+      Select a gene and disease, then click <strong>Predict</strong>.
+    </div>
+    <div id="result">
+      <div class="result-header">
+        <div class="result-icon" id="resIcon"></div>
+        <div>
+          <div class="result-title" id="resTitle"></div>
+          <div class="result-sub" id="resSub"></div>
+        </div>
+      </div>
+      <div class="prob-bar-wrap">
+        <div class="prob-label">
+          <span>Association Probability</span>
+          <span id="resProb"></span>
+        </div>
+        <div class="prob-bar"><div class="prob-bar-fill" id="resBar" style="width:0%"></div></div>
+      </div>
+      <div style="margin-top:10px;">
+        Confidence: <span class="badge" id="resBadge"></span>
+      </div>
+      <div class="interp" id="resInterp"></div>
+    </div>
+  </div>
+
+  <!-- ── Top predictions ── -->
+  <div class="card full-width" id="topSection">
+    <h2>🏆 Top Disease Predictions for Selected Gene</h2>
+    <table id="topTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Disease</th>
+          <th>Probability</th>
+          <th>Bar</th>
+          <th>Prediction</th>
+        </tr>
+      </thead>
+      <tbody id="topBody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  const API = '';   // same origin
+  let activeTab = 'id';
+
+  // ── Bootstrap ───────────────────────────────
+  async function init() {
+    await loadStats();
+    await loadNodes();
+  }
+
+  async function loadStats() {
+    try {
+      const r = await fetch(`${API}/api/graph/stats`);
+      const d = await r.json();
+      document.getElementById('sNodes').textContent = d.total_nodes;
+      document.getElementById('sGenes').textContent = d.total_genes;
+      document.getElementById('sDis').textContent   = d.total_diseases;
+    } catch(e) { console.warn('Stats unavailable', e); }
+  }
+
+  async function loadNodes() {
+    try {
+      const r = await fetch(`${API}/api/nodes`);
+      const d = await r.json();
+
+      const gs = document.getElementById('geneSelect');
+      const ds = document.getElementById('diseaseSelect');
+      gs.innerHTML = '<option value="">— Select Gene —</option>';
+      ds.innerHTML = '<option value="">— Select Disease —</option>';
+
+      d.genes.forEach(g => {
+        gs.innerHTML += `<option value="${g.node_key}">${g.name} (${g.id})</option>`;
+      });
+      d.diseases.forEach(dis => {
+        ds.innerHTML += `<option value="${dis.node_key}">${dis.name} (${dis.id})</option>`;
+      });
+    } catch(e) { console.warn('Node load failed', e); }
+  }
+
+  // ── Tabs ────────────────────────────────────
+  function switchTab(tab) {
+    activeTab = tab;
+    document.getElementById('tabId').style.display   = tab === 'id'   ? '' : 'none';
+    document.getElementById('tabName').style.display = tab === 'name' ? '' : 'none';
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0 && tab === 'id') || (i === 1 && tab === 'name'));
+    });
+  }
+
+  // ── Predict ─────────────────────────────────
+  async function runPredict() {
+    const btn     = document.getElementById('predictBtn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
+
+    // Build payload
+    let payload = {};
+    if (activeTab === 'id') {
+      const gv = document.getElementById('geneSelect').value;
+      const dv = document.getElementById('diseaseSelect').value;
+      if (!gv || !dv) return alert('Please select both a gene and a disease.');
+      // extract raw IDs from node_key like "gene_GENE001"
+      payload.gene_id    = gv.split('_')[1];
+      payload.disease_id = dv.split('_')[1];
+    } else {
+      payload.gene_name    = document.getElementById('geneNameIn').value.trim();
+      payload.disease_name = document.getElementById('diseaseNameIn').value.trim();
+      if (!payload.gene_name || !payload.disease_name)
+        return alert('Please enter both a gene name and a disease name.');
+    }
+
+    // UI: loading state
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnText.textContent = 'Predicting…';
+
+    try {
+      const r = await fetch(`${API}/api/predict`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const d = await r.json();
+
+      if (d.error) { alert(d.error); return; }
+      showResult(d);
+
+      // Also fetch top predictions for this gene
+      const geneKey = activeTab === 'id'
+        ? document.getElementById('geneSelect').value
+        : null;
+      if (geneKey) {
+        const geneId = geneKey.split('_')[1];
+        loadTopPredictions(geneId);
+      }
+
+    } catch(e) {
+      alert('API call failed. Is the Flask server running?');
+      console.error(e);
+    } finally {
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      btnText.textContent = 'Predict';
+    }
+  }
+
+  function showResult(d) {
+    const wrap = document.getElementById('result');
+    const ph   = document.getElementById('resultPlaceholder');
+    ph.style.display = 'none';
+    wrap.style.display = 'block';
+
+    const pos = d.prediction === 1;
+    wrap.className = pos ? 'positive' : 'negative';
+
+    document.getElementById('resIcon').textContent  = pos ? '✅' : '❌';
+    document.getElementById('resTitle').textContent = pos ? 'Association Predicted' : 'No Association';
+    document.getElementById('resSub').textContent   = `${d.gene}  →  ${d.disease}`;
+
+    const pct = (d.probability * 100).toFixed(1);
+    document.getElementById('resProb').textContent       = pct + '%';
+    document.getElementById('resBar').style.width        = pct + '%';
+    document.getElementById('resInterp').textContent     = d.interpretation;
+
+    const badge = document.getElementById('resBadge');
+    badge.textContent = d.confidence;
+    badge.className   = 'badge ' + (
+      d.confidence.includes('High') ? 'badge-high' :
+      d.confidence === 'Moderate'   ? 'badge-medium' : 'badge-low'
+    );
+  }
+
+  async function loadTopPredictions(geneId) {
+    try {
+      const r = await fetch(`${API}/api/top_predictions/${geneId}?limit=8`);
+      const d = await r.json();
+      if (d.error) return;
+
+      const tbody = document.getElementById('topBody');
+      tbody.innerHTML = '';
+      d.predictions.forEach((p, i) => {
+        const pct = (p.probability * 100).toFixed(1);
+        tbody.innerHTML += `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${p.disease}</td>
+            <td>${pct}%</td>
+            <td>
+              <div class="mini-bar">
+                <div class="mini-fill" style="width:${pct}%"></div>
+              </div>
+            </td>
+            <td>${p.prediction === 1 ? '✅ Yes' : '❌ No'}</td>
+          </tr>`;
+      });
+      document.getElementById('topSection').style.display = 'block';
+    } catch(e) { console.warn('Top predictions failed', e); }
+  }
+
+  window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

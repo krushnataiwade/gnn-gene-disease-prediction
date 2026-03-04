@@ -1,0 +1,54 @@
+gene_id,disease_id,gene_name,disease_name,association_score
+GENE001,DIS001,BRCA1,Breast Cancer,0.95
+GENE002,DIS001,BRCA2,Breast Cancer,0.92
+GENE003,DIS002,TP53,Lung Cancer,0.88
+GENE004,DIS002,EGFR,Lung Cancer,0.85
+GENE005,DIS003,APOE,Alzheimer Disease,0.90
+GENE006,DIS003,APP,Alzheimer Disease,0.87
+GENE007,DIS004,PTEN,Prostate Cancer,0.82
+GENE008,DIS004,AR,Prostate Cancer,0.80
+GENE009,DIS005,CFTR,Cystic Fibrosis,0.99
+GENE010,DIS006,HTT,Huntington Disease,0.98
+GENE001,DIS006,BRCA1,Huntington Disease,0.15
+GENE011,DIS007,PARK2,Parkinson Disease,0.88
+GENE012,DIS007,LRRK2,Parkinson Disease,0.85
+GENE013,DIS008,APC,Colorectal Cancer,0.91
+GENE014,DIS008,KRAS,Colorectal Cancer,0.89
+GENE015,DIS009,FBN1,Marfan Syndrome,0.97
+GENE016,DIS010,DMD,Duchenne Muscular Dystrophy,0.99
+GENE017,DIS001,PIK3CA,Breast Cancer,0.78
+GENE018,DIS002,ALK,Lung Cancer,0.82
+GENE019,DIS003,PSEN1,Alzheimer Disease,0.89
+GENE020,DIS003,PSEN2,Alzheimer Disease,0.86
+GENE003,DIS004,TP53,Prostate Cancer,0.70
+GENE007,DIS002,PTEN,Lung Cancer,0.65
+GENE021,DIS011,HBB,Sickle Cell Anemia,0.99
+GENE022,DIS012,PKD1,Polycystic Kidney Disease,0.95
+GENE023,DIS012,PKD2,Polycystic Kidney Disease,0.93
+GENE024,DIS013,NF1,Neurofibromatosis,0.96
+GENE025,DIS014,RB1,Retinoblastoma,0.98
+GENE026,DIS015,VHL,Von Hippel-Lindau Disease,0.97
+GENE027,DIS016,TSC1,Tuberous Sclerosis,0.95
+GENE028,DIS016,TSC2,Tuberous Sclerosis,0.93
+GENE029,DIS017,FGFR3,Achondroplasia,0.98
+GENE030,DIS018,SOD1,ALS,0.88
+GENE031,DIS018,TDP43,ALS,0.85
+GENE032,DIS019,MECP2,Rett Syndrome,0.99
+GENE033,DIS020,SMN1,Spinal Muscular Atrophy,0.99
+GENE034,DIS021,HEXA,Tay-Sachs Disease,0.99
+GENE035,DIS022,GAA,Pompe Disease,0.98
+GENE001,DIS022,BRCA1,Pompe Disease,0.10
+GENE010,DIS019,HTT,Rett Syndrome,0.12
+GENE036,DIS023,LDLR,Familial Hypercholesterolemia,0.95
+GENE037,DIS024,GBA,Gaucher Disease,0.97
+GENE038,DIS025,PAH,Phenylketonuria,0.99
+GENE039,DIS026,MYBPC3,Hypertrophic Cardiomyopathy,0.92
+GENE040,DIS026,MYH7,Hypertrophic Cardiomyopathy,0.90
+GENE041,DIS027,COL1A1,Osteogenesis Imperfecta,0.95
+GENE042,DIS027,COL1A2,Osteogenesis Imperfecta,0.93
+GENE043,DIS028,PCSK9,Coronary Artery Disease,0.88
+GENE044,DIS028,LPA,Coronary Artery Disease,0.85
+GENE045,DIS029,RUNX1,Acute Myeloid Leukemia,0.89
+GENE046,DIS029,FLT3,Acute Myeloid Leukemia,0.87
+GENE047,DIS030,BCR,Chronic Myeloid Leukemia,0.98
+GENE048,DIS030,ABL1,Chronic Myeloid Leukemia,0.97
