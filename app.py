@@ -14,6 +14,7 @@ Endpoints:
 Run:
     python app.py
 """
+from flask import Flask, request, jsonify, render_template
 
 import os
 import json
@@ -124,7 +125,7 @@ def predict_association(gene_key: str, disease_key: str):
 @app.route("/")
 def index():
     """Serve the frontend HTML page."""
-    return send_from_directory(".", "index.html")
+    return render_template("index.html")
 
 
 @app.route("/api/health", methods=["GET"])
@@ -280,7 +281,7 @@ def graph_stats():
         "total_edges":    graph_builder.graph.number_of_edges() if graph_builder else "N/A",
         "device":         str(DEVICE),
     })
-
+from flask import render_template
 
 # ─────────────────────────────────────────────
 # Run
@@ -290,3 +291,4 @@ if __name__ == "__main__":
     load_everything()
     print("[API] Starting Flask server on http://localhost:5000")
     app.run(host="0.0.0.0", port=5000, debug=False)
+
